@@ -1,0 +1,11 @@
+{
+  "name": "probability-detective",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive probability lesson for ~age 12 (static HTML/CSS/JS)",
+  "scripts": {
+    "test": "node tests/test-probability.js",
+    "start": "python3 -m http.server 4173"
+  },
+  "license": "MIT"
+}

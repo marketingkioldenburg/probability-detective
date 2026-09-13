@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Probability Detective: interactive probability lab for about age 12 — coins, dice, and fair games.">
+  <meta name="color-scheme" content="dark light">
+  <title>Probability Detective — Chance Lab</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2338bdf8'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-size='28' font-family='sans-serif'%3E%3F%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <h1>Probability Detective</h1>
+    <p class="tagline">Case file: Chance vs Pattern. Run experiments, compare theory with evidence, and design a fair points game.</p>
+    <div class="header-meta" aria-label="Lesson info">
+      <span class="badge">About age 12</span>
+      <span class="badge">10–15 minute session</span>
+      <span class="badge">No login · Offline OK</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="nav-panel" aria-label="Lesson navigation">
+      <h2>Case desk</h2>
+      <ul class="nav-list">
+        <li><button type="button" class="nav-btn" data-panel="welcome" aria-current="page">Briefing<span class="status" id="st-welcome">Start here</span></button></li>
+        <li><button type="button" class="nav-btn" data-panel="coin">1 · Coin Laboratory<span class="status" id="st-coin">Not started</span></button></li>
+        <li><button type="button" class="nav-btn" data-panel="dice">2 · Dice Investigation<span class="status" id="st-dice">Not started</span></button></li>
+        <li><button type="button" class="nav-btn" data-panel="game">3 · Fair-Game Designer<span class="status" id="st-game">Not started</span></button></li>
+        <li><button type="button" class="nav-btn" data-panel="summary">Case Summary<span class="status" id="st-summary">Locked</span></button></li>
+      </ul>
+      <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" aria-label="Activities completed" id="progressBar"><span id="progressFill"></span></div>
+      <p class="progress-label" id="progressLabel">0 of 3 activities complete</p>
+      <div class="btn-row">
+        <button type="button" class="secondary" id="btnResetAll">Reset all progress</button>
+      </div>
+    </nav>
+
+    <main id="main">
+      <!-- WELCOME -->
+      <section id="panel-welcome" class="panel active" aria-labelledby="welcome-title">
+        <h2 id="welcome-title">Detective briefing</h2>
+        <p class="lead">People often trust a short streak more than they should. Your job is to separate <strong>theoretical probability</strong> (what a fair model predicts) from <strong>experimental frequency</strong> (what happened in a run).</p>
+        <div class="def">
+          <strong>Theoretical probability</strong> — the chance from a model, e.g. a fair coin has P(heads) = 1/2 even after five heads in a row.<br>
+          <strong>Experimental proportion</strong> — count ÷ trials from your simulation. Small samples can look wild; larger ones often settle closer to theory (but not always every time).
+        </div>
+        <div class="callout">
+          <h3>Mission plan</h3>
+          <ol class="checklist">
+            <li>Coin Laboratory — predict, then run 10 / 100 / 1,000 flips on fair and biased coins.</li>
+            <li>Dice Investigation — faces and two-dice sums (sums are <em>not</em> equally likely).</li>
+            <li>Fair-Game Designer — tune rewards, simulate, then crack a new spinner challenge.</li>
+          </ol>
+          <p>Predictions help learning; you may skip or revise them anytime. No scores are ranked and nothing is stored on a server.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btnStartCoin">Start Coin Laboratory</button>
+          <button type="button" class="secondary" id="btnHowKeys">Keyboard tips</button>
+        </div>
+        <div class="feedback" id="welcomeKeys" hidden>
+          <p>Tab moves focus. Enter/Space activates buttons. Arrow keys nudge number inputs. Every chart has a matching data table.</p>
+        </div>
+      </section>
+
+      <!-- COIN -->
+      <section id="panel-coin" class="panel" aria-labelledby="coin-title" hidden>
+        <h2 id="coin-title">1 · Coin Laboratory</h2>
+        <p class="lead">Predict first, then gather evidence. Compare experimental proportions with the theoretical chance you configured.</p>
+
+        <div class="prediction-box" id="coinPredictBox">
+          <h3>Your prediction</h3>
+          <p>If you flip a <strong>fair</strong> coin 10 times, about how many heads do you expect?</p>
+          <div class="controls">
+            <div class="field">
+              <label for="coinPredictHeads">Predicted heads (out of 10)</label>
+              <input type="number" id="coinPredictHeads" min="0" max="10" value="5" inputmode="numeric">
+              <span class="hint">Skip anytime — no penalty.</span>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="coinLockPredict">Lock prediction</button>
+            <button type="button" class="secondary" id="coinSkipPredict">Skip prediction</button>
+            <button type="button" class="ghost" id="coinHint1">Hint</button>
+          </div>
+          <div class="feedback" id="coinPredictFeedback" hidden role="status"></div>
+        </div>
+
+        <div class="card-grid two">
+          <div class="card">
+            <h3>Coin settings</h3>
+            <div class="controls">
+              <div class="field">
+                <label for="coinBias">P(heads) — theoretical</label>
+                <input type="range" id="coinBias" min="0" max="100" value="50" step="1" aria-valuetext="50 percent">
+                <span class="hint" id="coinBiasLabel">Fair coin: 50% heads (labelled)</span>
+              </div>
+              <div class="field">
+                <label for="coinTrials">Number of trials</label>
+                <select id="coinTrials">
+                  <option value="10">10</option>
+                  <option value="100" selected>100</option>
+                  <option value="1000">1,000</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="coinRun">Run experiment</button>
+              <button type="button" class="secondary" id="coinCompareSizes">Compare 10 / 100 / 1,000</button>
+              <button type="button" class="secondary" id="coinReset">Reset lab</button>
+              <button type="button" class="ghost" id="coinHint2">Need a scaffold?</button>
+            </div>
+            <div class="feedback" id="coinFeedback" hidden role="status"></div>
+          </div>
+          <div class="card">
+            <h3>Results</h3>
+            <div class="stat-pills" id="coinStats" aria-live="polite">
+              <span class="pill">Trials: —</span>
+              <span class="pill">Heads: —</span>
+              <span class="pill">Tails: —</span>
+            </div>
+            <p class="legend"><span><span class="swatch experiment"></span>Experimental</span> <span><span class="swatch theory"></span>Theoretical marker</span></p>
+            <div class="chart-wrap" id="coinChart" aria-hidden="false"></div>
+            <div class="chart-wrap" style="margin-top:.75rem">
+              <table class="data-table" id="coinTable">
+                <caption>Coin counts and proportions</caption>
+                <thead><tr><th>Outcome</th><th>Count</th><th>Proportion</th><th>Theoretical</th></tr></thead>
+                <tbody>
+                  <tr><td>Heads</td><td>—</td><td>—</td><td>—</td></tr>
+                  <tr><td>Tails</td><td>—</td><td>—</td><td>—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:1rem" id="coinCompareCard" hidden>
+          <h3>Sample-size comparison (same coin settings)</h3>
+          <p class="lead">Larger samples often land closer to theory, but a single run does not guarantee a perfect match — and a fair coin stays 50% in theory even after a streak.</p>
+          <div class="chart-wrap">
+            <table class="data-table" id="coinCompareTable">
+              <caption>Heads proportion by sample size</caption>
+              <thead><tr><th>Trials</th><th>Heads</th><th>Proportion</th><th>|Error| vs theory</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="coinDone">Mark Coin Lab complete → Dice</button>
+        </div>
+      </section>
+
+      <!-- DICE -->
+      <section id="panel-dice" class="panel" aria-labelledby="dice-title" hidden>
+        <h2 id="dice-title">2 · Dice Investigation</h2>
+        <p class="lead">A fair six-sided die has six equally likely faces. The <em>sum of two dice</em> is different: some totals have more ways to appear.</p>
+
+        <div class="prediction-box">
+          <h3>Warm-up prediction</h3>
+          <p>Which total is more likely with two fair dice: <strong>7</strong> or <strong>12</strong>?</p>
+          <div class="choice-grid" role="group" aria-label="Sum prediction">
+            <button type="button" data-sum-pred="7" aria-pressed="false">7 is more likely</button>
+            <button type="button" data-sum-pred="12" aria-pressed="false">12 is more likely</button>
+            <button type="button" data-sum-pred="equal" aria-pressed="false">Equally likely</button>
+            <button type="button" class="secondary" id="diceSkipPred">Skip</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="ghost" id="diceHint1">Hint: count the ways</button>
+          </div>
+          <div class="feedback" id="dicePredictFeedback" hidden role="status"></div>
+        </div>
+
+        <div class="card-grid two">
+          <div class="card">
+            <h3>Experiment controls</h3>
+            <div class="controls">
+              <div class="field">
+                <label for="diceMode">What to track</label>
+                <select id="diceMode">
+                  <option value="faces">Single die faces</option>
+                  <option value="sums" selected>Sums of two dice</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="diceTrials">Number of trials</label>
+                <select id="diceTrials">
+                  <option value="36">36</option>
+                  <option value="100" selected>100</option>
+                  <option value="360">360</option>
+                  <option value="1000">1,000</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="diceRun">Run simulation</button>
+              <button type="button" class="secondary" id="diceReset">Reset</button>
+              <button type="button" class="ghost" id="diceHint2">Why sums differ</button>
+            </div>
+            <div class="feedback" id="diceFeedback" hidden role="status"></div>
+            <div class="def" id="diceExplain">
+              <strong>Worked idea:</strong> Two dice have 6×6 = 36 equally likely pairs. Sum 7 can appear 6 ways (1+6 … 6+1). Sum 12 appears only as 6+6 (1 way). So P(7)=6/36 and P(12)=1/36 — not equal.
+            </div>
+          </div>
+          <div class="card">
+            <h3>Chart &amp; table</h3>
+            <p class="legend"><span><span class="swatch experiment"></span>Experimental</span> <span><span class="swatch theory"></span>Theoretical</span></p>
+            <div class="chart-wrap" id="diceChart"></div>
+            <div class="chart-wrap" style="margin-top:.75rem; max-height:320px; overflow:auto">
+              <table class="data-table" id="diceTable">
+                <caption>Dice outcomes</caption>
+                <thead><tr><th>Outcome</th><th>Count</th><th>Proportion</th><th>Theoretical</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:1rem" id="diceWaysCard">
+          <h3>Combinatorial reference (two fair dice)</h3>
+          <p class="lead">Each ordered pair (die&nbsp;1, die&nbsp;2) is equally likely. Counting ways explains why sums are unequal.</p>
+          <div class="chart-wrap">
+            <table class="data-table" id="diceWaysTable">
+              <caption>Ways to make each sum (out of 36)</caption>
+              <thead><tr><th>Sum</th><th>Ways</th><th>Theoretical P</th><th>Example pairs</th></tr></thead>
+              <tbody>
+                <tr><td>2</td><td>1</td><td>1/36</td><td>(1,1)</td></tr>
+                <tr><td>3</td><td>2</td><td>2/36</td><td>(1,2)(2,1)</td></tr>
+                <tr><td>4</td><td>3</td><td>3/36</td><td>(1,3)(2,2)(3,1)</td></tr>
+                <tr><td>5</td><td>4</td><td>4/36</td><td>(1,4)…(4,1)</td></tr>
+                <tr><td>6</td><td>5</td><td>5/36</td><td>(1,5)…(5,1)</td></tr>
+                <tr><td>7</td><td>6</td><td>6/36</td><td>(1,6)…(6,1)</td></tr>
+                <tr><td>8</td><td>5</td><td>5/36</td><td>(2,6)…(6,2)</td></tr>
+                <tr><td>9</td><td>4</td><td>4/36</td><td>(3,6)…(6,3)</td></tr>
+                <tr><td>10</td><td>3</td><td>3/36</td><td>(4,6)(5,5)(6,4)</td></tr>
+                <tr><td>11</td><td>2</td><td>2/36</td><td>(5,6)(6,5)</td></tr>
+                <tr><td>12</td><td>1</td><td>1/36</td><td>(6,6)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="diceDone">Mark Dice complete → Fair Game</button>
+        </div>
+      </section>
+
+      <!-- GAME -->
+      <section id="panel-game" class="panel" aria-labelledby="game-title" hidden>
+        <h2 id="game-title">3 · Fair-Game Designer</h2>
+        <p class="lead">Build a non-monetary points game. Fairness means equal expected points for A and B when probabilities are complete (sum to 1).</p>
+        <div class="def">
+          <strong>Expected points</strong> — for each outcome, multiply probability × points, then add. Advantage of A = E[A] − E[B]. Near zero ⇒ fair in expectation.
+        </div>
+
+        <div class="card">
+          <h3>Preset starter (editable)</h3>
+          <p>Coin contest: fair coin. Heads → A +1. Tails → B +1. This should be fair.</p>
+          <div class="outcome-editor" id="outcomeEditor" aria-live="polite"></div>
+          <div class="btn-row">
+            <button type="button" id="gameAddOutcome">Add outcome</button>
+            <button type="button" class="secondary" id="gameLoadFair">Load fair coin preset</button>
+            <button type="button" class="secondary" id="gameLoadUnfair">Load biased example</button>
+          </div>
+          <div class="controls">
+            <div class="field">
+              <label for="gameSims">Simulate rounds</label>
+              <select id="gameSims">
+                <option value="20">20</option>
+                <option value="100" selected>100</option>
+                <option value="500">500</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="gameAnalyze">Analyse fairness</button>
+            <button type="button" id="gameSimulate">Simulate rounds</button>
+            <button type="button" class="secondary" id="gameReset">Reset designer</button>
+            <button type="button" class="ghost" id="gameHint">Hint</button>
+          </div>
+          <div class="feedback" id="gameFeedback" hidden role="status"></div>
+          <div class="stat-pills" id="gameStats">
+            <span class="pill">E[A]: —</span>
+            <span class="pill">E[B]: —</span>
+            <span class="pill">Advantage A: —</span>
+          </div>
+          <div class="chart-wrap">
+            <table class="data-table" id="gameTable">
+              <caption>Published rules arithmetic</caption>
+              <thead><tr><th>Outcome</th><th>P</th><th>Points A</th><th>Points B</th><th>P×A</th><th>P×B</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:1rem" id="challengeCard">
+          <h3>Final challenge — new game evidence</h3>
+          <p id="challengeRules"></p>
+          <div class="choice-grid" role="group" aria-label="Is the spinner fair?">
+            <button type="button" data-challenge="fair" aria-pressed="false">Fair in expectation</button>
+            <button type="button" data-challenge="unfair" aria-pressed="false">Not fair</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="challengeCheck">Check with calculation</button>
+            <button type="button" class="ghost" id="challengeHint">Scaffold</button>
+            <button type="button" class="secondary" id="challengeRetry">Retry</button>
+          </div>
+          <div class="feedback" id="challengeFeedback" hidden role="status"></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="gameDone">Mark Fair Game complete → Summary</button>
+        </div>
+      </section>
+
+      <!-- SUMMARY -->
+      <section id="panel-summary" class="panel" aria-labelledby="summary-title" hidden>
+        <h2 id="summary-title">Case summary</h2>
+        <div class="callout" id="summaryBody">
+          <p>Complete the three laboratories to unlock your detective debrief.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="summaryReplay">Replay from briefing</button>
+          <button type="button" class="secondary" id="summaryPractice">Next practice idea</button>
+        </div>
+        <div class="feedback" id="practiceIdea" hidden role="status"></div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p>Probability Detective · Original MIT-licensed lesson · No ads, tracking, or accounts · Progress kept in this browser only (optional).</p>
+  </footer>
+
+  <script src="js/rng.js"></script>
+  <script src="js/probability.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

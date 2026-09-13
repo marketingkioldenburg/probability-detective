@@ -1,0 +1,143 @@
+{
+  "generatedAt": "2026-09-13T21:09:07.328Z",
+  "passed": 34,
+  "failed": 0,
+  "results": [
+    {
+      "ok": true,
+      "name": "Seeded RNG is reproducible"
+    },
+    {
+      "ok": true,
+      "name": "Mulberry32 sequence stable"
+    },
+    {
+      "ok": true,
+      "name": "Counts sum to requested trials (10)"
+    },
+    {
+      "ok": true,
+      "name": "trials field equals n"
+    },
+    {
+      "ok": true,
+      "name": "P(heads)=1 yields all heads"
+    },
+    {
+      "ok": true,
+      "name": "P(heads)=0 yields all tails"
+    },
+    {
+      "ok": true,
+      "name": "Fair coin theoretical remains 1/2 after any run"
+    },
+    {
+      "ok": true,
+      "name": "Theory unchanged by experimental streak"
+    },
+    {
+      "ok": true,
+      "name": "Changing sample seed does not fabricate a perfectly balanced forced result (non-identical or non-forced)"
+    },
+    {
+      "ok": true,
+      "name": "Large fair-coin run is not artificially forced to exact half every seed"
+    },
+    {
+      "ok": true,
+      "name": "Proportion equals count/trials"
+    },
+    {
+      "ok": true,
+      "name": "Die face counts sum to trials"
+    },
+    {
+      "ok": true,
+      "name": "All die outcomes remain in permitted range"
+    },
+    {
+      "ok": true,
+      "name": "Fair die theoretical is 1/6"
+    },
+    {
+      "ok": true,
+      "name": "Two-dice sum counts equal trials"
+    },
+    {
+      "ok": true,
+      "name": "P(sum=7)=6/36"
+    },
+    {
+      "ok": true,
+      "name": "P(sum=12)=1/36"
+    },
+    {
+      "ok": true,
+      "name": "Sums not equally likely: 7 > 12"
+    },
+    {
+      "ok": true,
+      "name": "Sum theory matches combinatorial ways"
+    },
+    {
+      "ok": true,
+      "name": "Fair coin +1/+1 game is fair"
+    },
+    {
+      "ok": true,
+      "name": "Fair game expectations are 0.5 each"
+    },
+    {
+      "ok": true,
+      "name": "Fair game advantage is 0"
+    },
+    {
+      "ok": true,
+      "name": "2-vs-1 coin game is unfair"
+    },
+    {
+      "ok": true,
+      "name": "Unfair expectations 1 vs 0.5"
+    },
+    {
+      "ok": true,
+      "name": "Advantage A is 0.5"
+    },
+    {
+      "ok": true,
+      "name": "Challenge marked as fair"
+    },
+    {
+      "ok": true,
+      "name": "Challenge E[A]=E[B]=1"
+    },
+    {
+      "ok": true,
+      "name": "Challenge fairness explanation matches displayed rules"
+    },
+    {
+      "ok": true,
+      "name": "Simulation runs requested rounds"
+    },
+    {
+      "ok": true,
+      "name": "Simulation trial count"
+    },
+    {
+      "ok": true,
+      "name": "Picked outcomes sum to trials"
+    },
+    {
+      "ok": true,
+      "name": "Detects probabilities not summing to 1"
+    },
+    {
+      "ok": true,
+      "name": "Incomplete probability model is not fair"
+    },
+    {
+      "ok": true,
+      "name": "clamp01 bounds probability"
+    }
+  ]
+}

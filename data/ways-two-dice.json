@@ -1,0 +1,17 @@
+{
+  "description": "Ordered pairs for two fair six-sided dice (36 equally likely outcomes).",
+  "totalOutcomes": 36,
+  "sums": [
+    {"sum": 2, "ways": 1, "probability": "1/36"},
+    {"sum": 3, "ways": 2, "probability": "2/36"},
+    {"sum": 4, "ways": 3, "probability": "3/36"},
+    {"sum": 5, "ways": 4, "probability": "4/36"},
+    {"sum": 6, "ways": 5, "probability": "5/36"},
+    {"sum": 7, "ways": 6, "probability": "6/36"},
+    {"sum": 8, "ways": 5, "probability": "5/36"},
+    {"sum": 9, "ways": 4, "probability": "4/36"},
+    {"sum": 10, "ways": 3, "probability": "3/36"},
+    {"sum": 11, "ways": 2, "probability": "2/36"},
+    {"sum": 12, "ways": 1, "probability": "1/36"}
+  ]
+}
