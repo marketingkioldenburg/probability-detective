@@ -4,7 +4,7 @@
   "private": true,
   "description": "Interactive probability lesson for ~age 12 (static HTML/CSS/JS)",
   "scripts": {
-    "test": "node tests/test-probability.js",
+    "test": "node tests/test-probability.js && node tests/test-regressions.cjs",
     "start": "python3 -m http.server 4173"
   },
   "license": "MIT"

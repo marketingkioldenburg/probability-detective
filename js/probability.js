@@ -111,31 +111,40 @@
     let eA = 0;
     let eB = 0;
     const rows = outcomes.map((o) => {
-      const p = Math.max(0, Number(o.probability) || 0);
-      const a = Number(o.pointsA) || 0;
-      const b = Number(o.pointsB) || 0;
+      const p = Number(o.probability);
+      const a = o.pointsA == null ? 0 : Number(o.pointsA);
+      const b = o.pointsB == null ? 0 : Number(o.pointsB);
       sumP += p;
       eA += p * a;
       eB += p * b;
       return { label: o.label, probability: p, pointsA: a, pointsB: b, contribA: p * a, contribB: p * b };
     });
     const advantageA = eA - eB;
-    const fair = Math.abs(advantageA) < 1e-9 && Math.abs(sumP - 1) < 1e-9;
+    const numericRules = rows.length > 0 && rows.every(r =>
+      Number.isFinite(r.probability) && r.probability >= 0 && r.probability <= 1 &&
+      Number.isFinite(r.pointsA) && Number.isFinite(r.pointsB)) &&
+      Number.isFinite(eA) && Number.isFinite(eB) && Number.isFinite(advantageA);
+    const valid = numericRules && Math.abs(sumP - 1) < 1e-9;
+    const fair = valid && Math.abs(advantageA) < 1e-9;
     return {
       rows,
       sumProbability: sumP,
       expectedA: eA,
       expectedB: eB,
       advantageA,
+      valid,
       fair,
-      explanation: explainFairness(eA, eB, advantageA, sumP)
+      explanation: numericRules ? explainFairness(eA, eB, advantageA, sumP)
+        : 'Enter at least one outcome with finite probabilities from 0 to 1 and finite point values.'
     };
   }
 
   function explainFairness(eA, eB, adv, sumP) {
     const parts = [];
-    if (Math.abs(sumP - 1) > 1e-6) {
+    if (!Number.isFinite(sumP) || Math.abs(sumP - 1) >= 1e-9) {
       parts.push(`Probabilities sum to ${sumP.toFixed(3)}, not 1. Adjust so every outcome is covered exactly once.`);
+      parts.push('A valid probability model is required before assessing fairness.');
+      return parts.join(' ');
     }
     parts.push(`Expected points for A: ${eA.toFixed(3)}. Expected points for B: ${eB.toFixed(3)}.`);
     if (Math.abs(adv) < 1e-9) {
@@ -150,9 +159,11 @@
 
   /** Simulate a game for n rounds given outcome list (roulette-style pick). */
   function simulateGame(outcomes, n, rng) {
+    if (!Number.isFinite(Number(n))) throw new RangeError('The number of rounds must be finite.');
     const random = rng || RNG;
     const trials = Math.max(0, Math.floor(n));
     const analysis = analyzeGame(outcomes);
+    if (!analysis.valid) throw new RangeError(analysis.explanation);
     const cdf = [];
     let acc = 0;
     for (const r of analysis.rows) {
