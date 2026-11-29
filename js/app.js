@@ -340,7 +340,7 @@
   }
 
   function escapeAttr(s) {
-    return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
   function analyzeGameUI() {
@@ -348,15 +348,16 @@
     state.game.outcomes = outcomes;
     const a = Model.analyzeGame(outcomes);
     state.game.lastAnalysis = a;
+    if (!a.valid) state.game.lastSim = null;
     $('#gameStats').innerHTML =
       '<span class="pill">ΣP: ' + fmt(a.sumProbability) + '</span>' +
       '<span class="pill">E[A]: ' + fmt(a.expectedA) + '</span>' +
       '<span class="pill">E[B]: ' + fmt(a.expectedB) + '</span>' +
       '<span class="pill">Advantage A: ' + fmt(a.advantageA) + '</span>' +
-      '<span class="pill">' + (a.fair ? 'Fair' : 'Not fair') + '</span>';
+      '<span class="pill">' + (!a.valid ? 'Invalid rules' : a.fair ? 'Fair' : 'Not fair') + '</span>';
     const tb = $('#gameTable tbody');
     tb.innerHTML = a.rows.map((r) =>
-      '<tr><td>' + r.label + '</td><td>' + fmt(r.probability) + '</td><td>' + r.pointsA + '</td><td>' + r.pointsB +
+      '<tr><td>' + escapeAttr(r.label) + '</td><td>' + fmt(r.probability) + '</td><td>' + r.pointsA + '</td><td>' + r.pointsB +
       '</td><td>' + fmt(r.contribA) + '</td><td>' + fmt(r.contribB) + '</td></tr>'
     ).join('');
     showFeedback($('#gameFeedback'), a.explanation + ' Exact rule: advantage = E[A]−E[B] with the probabilities and points shown in the table.', a.fair ? 'ok' : 'warn');
@@ -364,8 +365,14 @@
   }
 
   function simulateGameUI() {
+    const analysis = analyzeGameUI();
+    if (!analysis.valid) return;
     const outcomes = readOutcomesFromDom();
     const n = Number($('#gameSims').value);
+    if (!Number.isFinite(n)) {
+      showFeedback($('#gameFeedback'), 'Choose a finite number of rounds.', 'warn');
+      return;
+    }
     const sim = Model.simulateGame(outcomes, n, RNG);
     state.game.lastSim = sim;
     analyzeGameUI();
@@ -609,7 +616,7 @@
       save();
     });
     $('#gameDone').addEventListener('click', () => {
-      if (!state.game.lastAnalysis && !state.game.lastSim) {
+      if (!state.game.lastAnalysis?.valid && !state.game.lastSim) {
         showFeedback($('#gameFeedback'), 'Analyse or simulate your rules at least once.', 'warn');
         return;
       }
